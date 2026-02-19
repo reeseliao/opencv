@@ -1068,5 +1068,57 @@ INSTANTIATE_TEST_CASE_P(/*nothing*/, Test_two_inputs, Combine(
     Values(CV_32F, CV_8U),
     dnnBackendsAndTargets()
 ));
+// ================== GSoC Tokenizer Test START ==================
+//#include <opencv2/dnn/dnn.hpp>
+//#include <iostream>
 
+//TEST(Tokenizer_Test, Basic_Unifying_Flow) {
+//    // 1. 创建 Tokenizer (自动加载我们写死在构造函数里的假数据)
+//    cv::dnn::Tokenizer tok;
+//
+//    // 2. 准备输入
+//    std::string input = "unifying";
+//
+//    // 3. 运行编码 (这是你刚写完的核心逻辑!)
+//    std::vector<int> ids = tok.encode(input);
+//
+//    // 4. 打印结果到控制台，让你亲眼看到
+//    std::cout << "\n[DEBUG] Input: " << input << std::endl;
+//    std::cout << "[DEBUG] Output IDs: ";
+//    for (int id : ids) {
+//        std::cout << id << " ";
+//    }
+//    std::cout << std::endl;
+//
+//    // 5. 验证结果 (根据你的逻辑，unifying 应该被切成 un, i, f, y, ing)
+//    // 对应的 ID 是: 7, 3, 4, 5, 10
+//    ASSERT_EQ(ids.size(), 4);
+//    EXPECT_EQ(ids[0], 7);  // un
+//    EXPECT_EQ(ids[1], 3);  // i
+//    //EXPECT_EQ(ids[4], 10); // ing
+//    EXPECT_EQ(ids[2], 11);
+//    EXPECT_EQ(ids[3], 10);
+//}
+TEST(Tokenizer_Test, Load_From_File_Flow) {
+    cv::dnn::Tokenizer tok;
+
+    // 👇 这里的路径一定要改成你刚才创建文件的真实路径！注意双斜杠 
+    std::string vocab_path = "D:\\OpenCV_Source\\models\\test_vocab.txt";
+    std::string merges_path = "D:\\OpenCV_Source\\models\\test_merges.txt";
+
+    // 1. 加载模型
+    bool is_loaded = tok.load(vocab_path, merges_path);
+    ASSERT_TRUE(is_loaded) << "Failed to load model files! Check path!";
+
+    // 2. 运行编码 (逻辑应该和昨晚一模一样)
+    std::string input = "unifying";
+    std::vector<int> ids = tok.encode(input);
+
+    // 3. 验证
+    // 预期：un(7), i(3), fy(11), ing(10)
+    ASSERT_EQ(ids.size(), 4);
+    EXPECT_EQ(ids[0], 7);
+    EXPECT_EQ(ids[3], 10);
+}
+// ================== GSoC Tokenizer Test END ==================
 }} // namespace

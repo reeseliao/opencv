@@ -893,6 +893,57 @@ CV__DNN_INLINE_NS_BEGIN
         Ptr<Impl> impl;
     };
 
+     // ================= ADDED FOR GSOC 2026 PROPOSAL =================
+     /** @brief Interface for text tokenization (BPE, WordPiece, Unigram).
+     * This class allows loading pre-trained tokenizers to preprocess text for LLMs.
+     */
+     //class CV_EXPORTS_W Tokenizer {
+     //public:
+     //   /** @brief Default constructor */
+     //   CV_WRAP Tokenizer();
+
+     //   /** @brief Loads a tokenizer from a file (e.g., tokenizer.json or vocab.txt)
+     //    * @param path Path to the tokenizer file.
+     //    */
+     //   CV_WRAP static Ptr<Tokenizer> read(const String& path);
+
+     //   /** @brief Encodes text into token IDs.
+     //    * @param text The input string.
+     //    * @return A vector of integer token IDs.
+     //    */
+     //   CV_WRAP std::vector<int> encode(const String& text);
+
+     //   /** @brief Decodes token IDs back to string. */
+     //   CV_WRAP String decode(const std::vector<int>& ids);
+
+     //   virtual ~Tokenizer();
+     //};
+     class CV_EXPORTS_W Tokenizer {
+     public:
+         CV_WRAP Tokenizer();
+         CV_WRAP static Ptr<Tokenizer> read(const String& path);
+         CV_WRAP std::vector<int> encode(const String& text);
+         CV_WRAP String decode(const std::vector<int>& ids);
+         virtual ~Tokenizer();
+         // 在 public: 下面
+         bool load(const String& vocab_path, const String& merges_path);
+     private:
+         // 词表：单词 -> ID
+         std::map<String, int> vocab;
+         // 反查表：ID -> 单词
+         std::map<int, String> id2token;
+         // 合并规则：为了演示，暂时用 string 存 "u,n" -> rank
+         std::map<String, int> merges;
+
+         // 内部加载函数
+         bool load(const String& path);
+     };
+
+
+
+    // ================================================================
+
+
     /** @brief Reads a network model stored in <a href="https://pjreddie.com/darknet/">Darknet</a> model files.
     *  @param cfgFile      path to the .cfg file with text description of the network architecture.
     *  @param darknetModel path to the .weights file with learned network.
